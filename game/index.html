@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solstice Mail — Fjord Post at Golden Hour</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1a2b3d;
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff8ec}
+  #scene{position:fixed;inset:0;display:block}
+  .card{background:rgba(16,30,44,.72);border:1px solid rgba(255,214,150,.45);
+    border-radius:12px;backdrop-filter:blur(3px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  #missionCard{position:fixed;left:16px;top:14px;padding:10px 14px;max-width:340px;z-index:5}
+  #missionTitle{font-size:19px;font-weight:800;letter-spacing:.06em;color:#ffd98a}
+  #missionText{font-size:13px;line-height:1.35;margin-top:2px}
+  #missionMeta{font-size:12px;margin-top:6px;color:#bfe3ff}
+  .chip{display:inline-block;padding:2px 9px;border-radius:999px;margin-right:6px;
+    background:rgba(255,190,90,.18);border:1px solid rgba(255,214,150,.5);font-weight:700}
+  #compassWrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:5;
+    padding:4px 10px 2px}
+  #scoreCard{position:fixed;right:16px;top:14px;padding:10px 16px;text-align:right;z-index:5}
+  #scoreVal{font-size:30px;font-weight:900;color:#ffd98a;line-height:1}
+  .scoreLbl{font-size:11px;letter-spacing:.18em;color:#bfe3ff}
+  #timeVal,#windVal{font-size:13px;font-weight:700;margin-top:3px}
+  #readouts{position:fixed;left:16px;bottom:16px;display:flex;gap:10px;z-index:5}
+  .ro{padding:8px 14px;text-align:center;min-width:78px}
+  .ro .v{font-size:26px;font-weight:900;line-height:1.05}
+  .ro .u{font-size:10px;letter-spacing:.16em;color:#bfe3ff}
+  #panelWrap{position:fixed;right:16px;bottom:16px;padding:8px 10px 4px;z-index:5;text-align:center}
+  #gearLbl,#flapLbl{font-size:11px;font-weight:800;letter-spacing:.12em;color:#9fe8b0}
+  #bars{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
+    padding:8px 16px;width:300px}
+  .barRow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+    letter-spacing:.1em;margin:3px 0}
+  .barRow .track{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.16);
+    overflow:hidden}
+  .barRow .fill{height:100%;border-radius:5px}
+  #thrFill{background:linear-gradient(90deg,#ff9d4d,#ffd98a)}
+  #fuelFill{background:linear-gradient(90deg,#3fae6a,#9fe8b0)}
+  #hullFill{background:linear-gradient(90deg,#4da3ff,#bfe3ff)}
+  #boostFill{background:linear-gradient(90deg,#c86bff,#ffb3ec)}
+  #hint{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;
+    font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;
+    background:rgba(16,30,44,.6);border:1px solid rgba(255,214,150,.35)}
+  #reticle{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
+    width:34px;height:34px;border:2px solid rgba(255,248,236,.75);border-radius:50%;
+    pointer-events:none}
+  #reticle:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;
+    margin:-2px;border-radius:50%;background:#ffd98a}
+  #targetMark{position:fixed;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;
+    border:3px solid #ffd23e;border-radius:8px;transform:rotate(45deg);
+    pointer-events:none;box-shadow:0 0 14px rgba(255,210,62,.8)}
+  #targetLbl{position:fixed;z-index:4;transform:translate(-50%,0);font-size:12px;
+    font-weight:900;color:#ffd23e;text-shadow:0 1px 4px #000;pointer-events:none}
+  #mapWrap{position:fixed;right:16px;top:118px;z-index:5;padding:6px}
+  #mapLbl{font-size:10px;letter-spacing:.18em;color:#bfe3ff;text-align:center}
+  #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:8;
+    text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+  #bannerBig{font-size:52px;font-weight:900;letter-spacing:.04em;color:#ffd98a;
+    text-shadow:0 4px 22px rgba(0,0,0,.65)}
+  #bannerSmall{font-size:19px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  #stall{position:fixed;left:50%;top:36%;transform:translateX(-50%);z-index:8;
+    font-size:26px;font-weight:900;color:#ff5a4d;letter-spacing:.2em;display:none;
+    text-shadow:0 2px 12px rgba(0,0,0,.8)}
+  #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;
+    justify-content:center;background:radial-gradient(ellipse at 50% 65%,
+    rgba(20,40,60,.18),rgba(10,20,34,.66))}
+  #menuCard{max-width:680px;width:92%;padding:26px 34px 22px;text-align:center}
+  #menuCard h1{margin:0;font-size:54px;letter-spacing:.08em;color:#ffd98a;
+    text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  #menuCard .sub{font-size:16px;color:#bfe3ff;margin:2px 0 14px}
+  .contracts{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .contract{padding:10px 14px;border-radius:10px;cursor:pointer;
+    background:rgba(255,214,150,.08);border:1px solid rgba(255,214,150,.35)}
+  .contract:hover{background:rgba(255,214,150,.2)}
+  .contract b{color:#ffd98a;font-size:15px}
+  .contract span{display:block;font-size:12.5px;line-height:1.35;margin-top:2px}
+  .contract .best{color:#9fe8b0;font-weight:800}
+  #flyBtn{margin-top:16px;font-size:19px;font-weight:900;letter-spacing:.08em;
+    padding:11px 42px;border-radius:999px;border:2px solid #ffd98a;cursor:pointer;
+    background:linear-gradient(180deg,#ffb35c,#f07f2e);color:#2b1602}
+  #menuKeys{margin-top:12px;font-size:12.5px;line-height:1.55;color:#d9ecff}
+  kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:inherit;
+    font-weight:800}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="missionCard" class="card">
+  <div id="missionTitle">SOLSTICE MAIL</div>
+  <div id="missionText">Pick a contract.</div>
+  <div id="missionMeta"><span class="chip" id="ringChip">—</span><span class="chip" id="distChip">—</span></div>
+</div>
+
+<div id="compassWrap" class="card"><canvas id="compass" width="360" height="34"></canvas></div>
+
+<div id="scoreCard" class="card">
+  <div class="scoreLbl">SCORE</div>
+  <div id="scoreVal">0</div>
+  <div id="timeVal">0:00</div>
+  <div id="windVal">WIND —</div>
+</div>
+
+<div id="mapWrap" class="card"><canvas id="minimap" width="150" height="150"></canvas>
+  <div id="mapLbl">FJORD CHART</div></div>
+
+<div id="readouts">
+  <div class="ro card"><div class="v" id="altVal">0</div><div class="u">ALTITUDE M</div></div>
+  <div class="ro card"><div class="v" id="spdVal">0</div><div class="u">SPEED KM/H</div></div>
+  <div class="ro card"><div class="v" id="hdgVal">000°</div><div class="u">HEADING</div></div>
+  <div class="ro card"><div class="v" id="vsVal">0.0</div><div class="u">VERT M/S</div></div>
+</div>
+
+<div id="panelWrap" class="card">
+  <canvas id="panel" width="252" height="92"></canvas>
+  <div><span id="gearLbl">FLOATS DOWN</span> · <span id="flapLbl">FLAPS UP</span></div>
+</div>
+
+<div id="bars" class="card">
+  <div class="barRow">THR <div class="track"><div class="fill" id="thrFill"></div></div><span id="thrPct">0%</span></div>
+  <div class="barRow">BOOST <div class="track"><div class="fill" id="boostFill"></div></div><span id="boostPct">100%</span></div>
+  <div class="barRow">FUEL <div class="track"><div class="fill" id="fuelFill"></div></div><span id="fuelPct">100%</span></div>
+  <div class="barRow">HULL <div class="track"><div class="fill" id="hullFill"></div></div><span id="hullPct">100%</span></div>
+</div>
+
+<div id="hint">W/S throttle · arrows stick · C camera</div>
+<div id="reticle"></div>
+<div id="targetMark"></div>
+<div id="targetLbl"></div>
+<div id="stall">⚠ STALL — NOSE DOWN ⚠</div>
+<div id="banner"><div id="bannerBig"></div><div id="bannerSmall"></div></div>
+
+<div id="menu">
+  <div id="menuCard" class="card">
+    <h1>SOLSTICE MAIL</h1>
+    <div class="sub">Fjord post at golden hour — one twin-float seaplane, four contracts,
+      snow peaks, waterfalls and a bridge to thread.</div>
+    <div class="contracts">
+      <div class="contract" data-mission="gates"><b>1 · Fjord Gates</b>
+        <span>Fourteen gold gates down the valley, under the span bridge and around
+        the falls. Centred passes pay more. <span class="best" id="best-gates"></span></span></div>
+      <div class="contract" data-mission="splash"><b>2 · Splashdown</b>
+        <span>Set the floats on the buoy lane. Zone, centreline, sink rate and
+        speed all scored — a greaser pays 1,500. <span class="best" id="best-splash"></span></span></div>
+      <div class="contract" data-mission="mail"><b>3 · Village Mail</b>
+        <span>Drop the mail sack with X; the parachute drifts honestly with the
+        wind onto the village rings. Bullseye 1,200. <span class="best" id="best-mail"></span></span></div>
+      <div class="contract" data-mission="photo"><b>4 · Postcard Run</b>
+        <span>Photograph five landmarks with X. Closer and lower frames pay more —
+        mind the peaks. <span class="best" id="best-photo"></span></span></div>
+    </div>
+    <button id="flyBtn">▶ FLY THE GATES</button>
+    <div id="menuKeys">
+      <kbd>W</kbd>/<kbd>S</kbd> throttle · <kbd>←→↑↓</kbd> or drag mouse = stick ·
+      <kbd>Q</kbd>/<kbd>E</kbd> rudder · <kbd>Shift</kbd> boost · <kbd>G</kbd> floats ·
+      <kbd>F</kbd> flaps · <kbd>X</kbd> drop / photograph · <kbd>C</kbd> camera ·
+      <kbd>L</kbd> wing leveller · <kbd>P</kbd> pause · <kbd>R</kbd> restart ·
+      <kbd>M</kbd> mute · <kbd>Esc</kbd> menu
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
